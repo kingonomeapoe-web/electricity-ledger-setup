@@ -10,7 +10,7 @@ export type Database = {
   // Allows to automatically instantiate createClient with right options
   // instead of createClient<Database, { PostgrestVersion: 'XX' }>(URL, KEY)
   __InternalSupabase: {
-    PostgrestVersion: "14.5"
+    PostgrestVersion: "14.18"
   }
   public: {
     Tables: {
@@ -24,6 +24,7 @@ export type Database = {
           unit_name: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           active?: boolean
           created_at?: string
@@ -61,12 +62,13 @@ export type Database = {
           event_hash: string | null
           event_type: string
           id: string
-          metadata: Json
+          metadata: NonNullable<Json>
           new_data: Json | null
           old_data: Json | null
           previous_hash: string | null
           property_id: string | null
         }
+        ComputedFields: never
         Insert: {
           actor_id?: string | null
           created_at?: string
@@ -75,7 +77,7 @@ export type Database = {
           event_hash?: string | null
           event_type: string
           id?: string
-          metadata?: Json
+          metadata?: NonNullable<Json>
           new_data?: Json | null
           old_data?: Json | null
           previous_hash?: string | null
@@ -89,7 +91,7 @@ export type Database = {
           event_hash?: string | null
           event_type?: string
           id?: string
-          metadata?: Json
+          metadata?: NonNullable<Json>
           new_data?: Json | null
           old_data?: Json | null
           previous_hash?: string | null
@@ -134,6 +136,7 @@ export type Database = {
           token_last4: string | null
           units_loaded_kwh: number
         }
+        ComputedFields: never
         Insert: {
           amount_paid: number
           central_balance_after_kwh: number
@@ -246,6 +249,7 @@ export type Database = {
           reading_kwh: number
           source: Database["public"]["Enums"]["reading_source"]
         }
+        ComputedFields: never
         Insert: {
           captured_at?: string
           captured_by: string
@@ -326,6 +330,7 @@ export type Database = {
           storage_path: string
           uploaded_by: string
         }
+        ComputedFields: never
         Insert: {
           captured_at?: string | null
           created_at?: string
@@ -377,6 +382,7 @@ export type Database = {
           id: string
           resident_account_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -415,6 +421,7 @@ export type Database = {
           transaction_type: Database["public"]["Enums"]["ledger_transaction_type"]
           units_kwh: number
         }
+        ComputedFields: never
         Insert: {
           amount?: number | null
           apartment_id: string
@@ -501,6 +508,7 @@ export type Database = {
           tariff_rate: number | null
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           active?: boolean
           created_at?: string
@@ -556,6 +564,7 @@ export type Database = {
           status: Database["public"]["Enums"]["notification_status"]
           title: string | null
         }
+        ComputedFields: never
         Insert: {
           channel: Database["public"]["Enums"]["notification_channel"]
           created_at?: string
@@ -619,7 +628,7 @@ export type Database = {
           customer_name: string | null
           error_message: string | null
           evidence_id: string
-          field_confidence: Json
+          field_confidence: NonNullable<Json>
           id: string
           meter_number: string | null
           model: string | null
@@ -630,7 +639,7 @@ export type Database = {
           service_address: string | null
           session_id: string | null
           status: Database["public"]["Enums"]["ocr_status"]
-          structured_data: Json
+          structured_data: NonNullable<Json>
           tariff_class: string | null
           tariff_rate: number | null
           token_ciphertext: string | null
@@ -641,6 +650,7 @@ export type Database = {
           transaction_time: string | null
           units_kwh: number | null
         }
+        ComputedFields: never
         Insert: {
           amount?: number | null
           amount_paid?: number | null
@@ -650,7 +660,7 @@ export type Database = {
           customer_name?: string | null
           error_message?: string | null
           evidence_id: string
-          field_confidence?: Json
+          field_confidence?: NonNullable<Json>
           id?: string
           meter_number?: string | null
           model?: string | null
@@ -661,7 +671,7 @@ export type Database = {
           service_address?: string | null
           session_id?: string | null
           status?: Database["public"]["Enums"]["ocr_status"]
-          structured_data?: Json
+          structured_data?: NonNullable<Json>
           tariff_class?: string | null
           tariff_rate?: number | null
           token_ciphertext?: string | null
@@ -681,7 +691,7 @@ export type Database = {
           customer_name?: string | null
           error_message?: string | null
           evidence_id?: string
-          field_confidence?: Json
+          field_confidence?: NonNullable<Json>
           id?: string
           meter_number?: string | null
           model?: string | null
@@ -692,7 +702,7 @@ export type Database = {
           service_address?: string | null
           session_id?: string | null
           status?: Database["public"]["Enums"]["ocr_status"]
-          structured_data?: Json
+          structured_data?: NonNullable<Json>
           tariff_class?: string | null
           tariff_rate?: number | null
           token_ciphertext?: string | null
@@ -736,6 +746,7 @@ export type Database = {
           submitted_at: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           apartment_id: string
           created_at?: string
@@ -822,6 +833,7 @@ export type Database = {
           role: Database["public"]["Enums"]["app_role"]
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           active?: boolean
           created_at?: string
@@ -858,6 +870,7 @@ export type Database = {
           timezone: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           activated_at?: string | null
           active?: boolean
@@ -904,6 +917,7 @@ export type Database = {
           role: Database["public"]["Enums"]["property_member_role"]
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           active?: boolean
           apartment_id?: string | null
@@ -957,6 +971,7 @@ export type Database = {
           reconciliation_id: string
           submeter_id: string
         }
+        ComputedFields: never
         Insert: {
           apartment_id: string
           closing_reading_kwh: number
@@ -1025,6 +1040,7 @@ export type Database = {
           total_credits_kwh: number
           variance_kwh: number
         }
+        ComputedFields: never
         Insert: {
           central_balance_end_kwh: number
           central_balance_start_kwh: number
@@ -1112,6 +1128,7 @@ export type Database = {
           resident_id: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           active?: boolean
           apartment_id: string
@@ -1174,6 +1191,7 @@ export type Database = {
           submeter_id: string
           units_consumed_kwh: number | null
         }
+        ComputedFields: never
         Insert: {
           captured_at?: string
           captured_by: string
@@ -1253,6 +1271,7 @@ export type Database = {
           meter_number: string | null
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           active?: boolean
           apartment_id: string
@@ -1319,7 +1338,7 @@ export type Database = {
         }
         Returns: string
       }
-      is_admin: { Args: never; Returns: boolean }
+      is_admin: { Args: Record<PropertyKey, never>; Returns: boolean }
       is_property_admin: { Args: { p_property_id: string }; Returns: boolean }
       is_property_resident: {
         Args: { p_property_id: string }
