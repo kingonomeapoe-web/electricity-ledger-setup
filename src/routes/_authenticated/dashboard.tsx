@@ -69,8 +69,8 @@ function Dashboard() {
             />
             <Card
               icon={ShieldCheck}
-              title="Evidence & readings"
-              body="Review receipts, record token loads, capture central and submeter readings."
+              title="Tenant status"
+              body="See unit limits, latest readings, remaining units and shortfalls."
               to="/admin"
             />
 

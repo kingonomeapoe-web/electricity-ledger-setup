@@ -19,16 +19,16 @@ import { useCurrentProfile } from "@/hooks/useAuth";
 export const Route = createFileRoute("/_authenticated/admin")({
   head: () => ({
     meta: [
-      { title: "Evidence & readings — Electricity Ledger" },
+      { title: "Tenants & readings — Electricity Ledger" },
       {
         name: "description",
         content:
-          "Review payment receipts, record central prepaid meter token loads and confirm submeter readings.",
+          "See each tenant's cumulative unit limit, latest meter reading, remaining units or shortfall, and meter photo.",
       },
-      { property: "og:title", content: "Evidence & readings — Electricity Ledger" },
+      { property: "og:title", content: "Tenants & readings — Electricity Ledger" },
       {
         property: "og:description",
-        content: "Administrator workspace for receipts, token loads and meter readings.",
+        content: "Tenant unit limits, confirmed meter readings, remaining units, shortfalls and meter photos.",
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
@@ -54,7 +54,7 @@ function AdminPage() {
 
   if (loading) {
     return (
-      <AppShell title="Evidence & readings">
+      <AppShell title="Tenants & readings">
         <Loader2 className="h-5 w-5 animate-spin text-muted-foreground" />
       </AppShell>
     );
@@ -62,7 +62,7 @@ function AdminPage() {
 
   if (profileError) {
     return (
-      <AppShell title="Evidence & readings">
+      <AppShell title="Tenants & readings">
         <div className="rounded-xl border border-destructive/40 bg-destructive/5 p-4 text-sm">
           <p className="font-medium text-destructive">Unable to load your property access.</p>
           <p className="mt-1 text-muted-foreground">
@@ -83,7 +83,7 @@ function AdminPage() {
 
   if (adminMemberships.length === 0) {
     return (
-      <AppShell title="Evidence & readings">
+      <AppShell title="Tenants & readings">
         <p className="text-sm text-muted-foreground">You do not administer any property yet.</p>
       </AppShell>
     );
@@ -92,7 +92,7 @@ function AdminPage() {
   const active = propertyId || adminMemberships[0]?.property_id;
   if (!active || !user) {
     return (
-      <AppShell title="Evidence & readings">
+      <AppShell title="Tenants & readings">
         <p className="text-sm text-muted-foreground">
           Your session is no longer available. Please sign in again.
         </p>
@@ -102,8 +102,8 @@ function AdminPage() {
 
   return (
     <AppShell
-      title="Evidence & readings"
-      subtitle="OCR is assistive only — every value needs your confirmation."
+      title="Tenants & readings"
+      subtitle="Cumulative unit limits are informational; they do not shut off electricity."
     >
       {adminMemberships.length > 1 ? (
         <div className="mb-5 max-w-xs">
@@ -124,7 +124,7 @@ function AdminPage() {
 
       <Tabs defaultValue="overview">
         <TabsList className="grid w-full grid-cols-3">
-          <TabsTrigger value="overview">Overview</TabsTrigger>
+          <TabsTrigger value="overview">Tenant sheet</TabsTrigger>
           <TabsTrigger value="central">Central meter</TabsTrigger>
           <TabsTrigger value="submeters">Submeters</TabsTrigger>
         </TabsList>

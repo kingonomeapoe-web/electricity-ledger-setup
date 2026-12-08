@@ -39,7 +39,7 @@ export function AppShell({
   }
   if (adminMemberships.length > 0) {
     items.push({ to: "/review", label: "Review", icon: ClipboardList });
-    items.push({ to: "/admin", label: "Evidence", icon: ShieldCheck });
+    items.push({ to: "/admin", label: "Tenants", icon: ShieldCheck });
   }
   if (isAdmin) {
     items.push({ to: "/setup", label: "Setup", icon: Building2 });

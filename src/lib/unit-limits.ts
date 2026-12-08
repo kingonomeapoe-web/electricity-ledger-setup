@@ -11,7 +11,7 @@ const LIMIT_TRANSACTION_TYPES = new Set([
   "correction",
 ]);
 
-export const LOW_UNITS_WARNING_KWH = 20;
+export const LOW_UNITS_WARNING_KWH = 10;
 
 function roundKwh(value: number) {
   return Math.round(value * 1000) / 1000;
