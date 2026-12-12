@@ -48,3 +48,20 @@ export function unitPosition(limit: number, reading: number) {
 
   return { status: "within_limit" as const, amount: difference };
 }
+
+// The property's calendar month is Nigeria's, independent of the viewer's timezone.
+export function currentMeterPosition(
+  limit: number,
+  reading: number,
+  capturedAt: string | null | undefined,
+  hasPhoto: boolean,
+  now = new Date(),
+) {
+  if (!capturedAt || !hasPhoto || !Number.isFinite(reading)) return null;
+  const captured = new Date(capturedAt);
+  if (!Number.isFinite(captured.getTime()) || captured > now) return null;
+  const month = new Intl.DateTimeFormat("en-GB", {
+    timeZone: "Africa/Lagos", year: "numeric", month: "2-digit",
+  });
+  return month.format(captured) === month.format(now) ? unitPosition(limit, reading) : null;
+}

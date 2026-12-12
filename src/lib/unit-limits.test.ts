@@ -1,7 +1,31 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
-import { cumulativeUnitLimit, previewUnitLoad, unitPosition } from "@/lib/unit-limits";
+import { cumulativeUnitLimit, currentMeterPosition, previewUnitLoad, unitPosition } from "@/lib/unit-limits";
+
+const snapshotNow = new Date("2026-12-12T14:39:00Z");
+
+test("an old setup reading cannot supply remaining units or a debt", () => {
+  assert.equal(currentMeterPosition(1716.07, 1390.3, "2026-09-06T10:00:00Z", true, snapshotNow), null);
+  assert.equal(currentMeterPosition(867, 870, "2026-11-30T10:00:00Z", true, snapshotNow), null);
+});
+
+test("this month's photographed reading supplies remaining units and shortfall", () => {
+  assert.deepEqual(currentMeterPosition(1716.07, 1390.3, "2026-12-10T10:00:00Z", true, snapshotNow), { status: "within_limit", amount: 325.77 });
+  assert.deepEqual(currentMeterPosition(867, 870, "2026-12-10T10:00:00Z", true, snapshotNow), { status: "shortfall", amount: 3 });
+});
+
+test("a missing photo, missing date, invalid date or future reading awaits a meter read", () => {
+  assert.equal(currentMeterPosition(867, 857, "2026-12-10T10:00:00Z", false, snapshotNow), null);
+  for (const date of [null, "invalid", "2026-12-13T10:00:00Z"]) {
+    assert.equal(currentMeterPosition(867, 857, date, true, snapshotNow), null);
+  }
+});
+
+test("month boundaries follow the property's Nigerian calendar and expire next month", () => {
+  assert.deepEqual(currentMeterPosition(867, 857, "2026-11-30T23:30:00Z", true, snapshotNow), { status: "low", amount: 10 });
+  assert.equal(currentMeterPosition(867, 857, "2026-12-10T10:00:00Z", true, new Date("2026-12-31T23:00:00Z")), null);
+});
 
 test("Mrs. Ngozi's cumulative limit is 867 kWh", () => {
   assert.equal(
