@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
-import { cumulativeUnitLimit, unitPosition } from "@/lib/unit-limits";
+import { cumulativeUnitLimit, previewUnitLoad, unitPosition } from "@/lib/unit-limits";
 
 test("Mrs. Ngozi's cumulative limit is 867 kWh", () => {
   assert.equal(
@@ -11,6 +11,25 @@ test("Mrs. Ngozi's cumulative limit is 867 kWh", () => {
     ]),
     867,
   );
+});
+
+test("admin load preview computes previous and present limits from the purchased units", () => {
+  assert.deepEqual(previewUnitLoad(733.1, "9000", "133.9"), {
+    amountNaira: 9000, unitsKwh: 133.9, previousLimit: 733.1, presentLimit: 867,
+  });
+  assert.equal(previewUnitLoad(1686.47, "1000", "14.8")?.presentLimit, 1701.27);
+});
+
+test("naira amount does not determine units or change the previous limit", () => {
+  assert.equal(previewUnitLoad(733.1, "10000", "133.9")?.presentLimit, 867);
+  assert.equal(previewUnitLoad(733.1, "10000", "133.9")?.previousLimit, 733.1);
+});
+
+test("admin load preview rejects missing, nonfinite, zero and negative entries", () => {
+  for (const value of ["", " ", "0", "-1", "invalid", "Infinity"]) {
+    assert.equal(previewUnitLoad(733.1, value, "133.9"), null);
+    assert.equal(previewUnitLoad(733.1, "9000", value), null);
+  }
 });
 
 test("Mr. Mike's cumulative limit is 1701.27 kWh", () => {

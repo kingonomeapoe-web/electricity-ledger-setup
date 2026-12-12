@@ -1,5 +1,9 @@
 # Simplification roadmap
 
+- [x] Add an admin resident selector, naira/units entry, and automatic previous/present limit preview.
+- [x] Verify load-preview arithmetic and the signed-in administrator form.
+- [ ] Decide whether entered values should carry into receipt confirmation; waiting for the owner’s answer.
+
 - [x] Build a tenant master sheet with limits, confirmed readings, shortfalls, and existing meter-photo capture.
 - [x] Simplify the resident dashboard to unit limit, remaining/shortfall, warning, photo, and receipt submission.
 - [x] Run focused unit-limit arithmetic and warning tests.

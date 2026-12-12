@@ -27,6 +27,14 @@ export function cumulativeUnitLimit(entries: UnitLimitEntry[]) {
   );
 }
 
+export function previewUnitLoad(previousLimit: number, amountNaira: string, unitsKwh: string) {
+  const amount = Number(amountNaira);
+  const units = Number(unitsKwh);
+  if (!Number.isFinite(previousLimit) || !Number.isFinite(amount) || amount <= 0 ||
+      !Number.isFinite(units) || units <= 0) return null;
+  return { amountNaira: amount, unitsKwh: units, previousLimit, presentLimit: roundKwh(previousLimit + units) };
+}
+
 export function unitPosition(limit: number, reading: number) {
   const difference = roundKwh(limit - reading);
 

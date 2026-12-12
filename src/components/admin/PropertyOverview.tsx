@@ -12,6 +12,7 @@ import { useCurrentProfile } from "@/hooks/useAuth";
 import { Link } from "@tanstack/react-router";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
+import { ResidentLoadPreview } from "@/components/admin/ResidentLoadPreview";
 
 type ApartmentRow = {
   id: string;
@@ -187,6 +188,15 @@ export function PropertyOverview({ propertyId }: { propertyId: string }) {
           </p>
         </section>
       ) : null}
+
+      <ResidentLoadPreview key={propertyId} residents={data.apartments.flatMap((apartment) =>
+        apartment.resident_accounts.filter((resident) => resident.active).map((resident) => ({
+          id: resident.id,
+          name: resident.profiles?.full_name || resident.profiles?.email || "Resident",
+          apartment: apartment.unit_name,
+          limit: cumulativeUnitLimit(data.ledger.filter((entry) => entry.apartment_id === apartment.id && entry.resident_id === resident.resident_id)),
+        }))
+      )} />
 
       <section className="rounded-xl border border-border bg-card p-5">
         <div className="flex flex-wrap items-center justify-between gap-2">

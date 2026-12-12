@@ -13,3 +13,4 @@
 - Use `tenant-electricity.ts` for complete paginated ledger reads and confirmed-only latest meter snapshots, so resident and admin summaries agree.
 - Keep `UnitSummary` shared between tenant and resident views; meter capture remains in the existing SubmeterPanel and credits remain on the authoritative credit function.
 - Refresh tenant summary query keys after confirmed readings or payment review changes so displayed snapshots and allowances do not stay stale.
+- Keep admin load previews read-only against the complete tenant ledger; entered naira amounts never imply units, and previews cannot create credits.
