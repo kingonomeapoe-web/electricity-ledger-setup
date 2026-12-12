@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useId, useRef, useState } from "react";
 import { Loader2, ScanLine, CheckCircle2 } from "lucide-react";
 import { useServerFn } from "@tanstack/react-start";
 import { toast } from "sonner";
@@ -43,6 +43,8 @@ export function ReadingCapture({
   onEvidence?: (evidence: EvidenceFile) => void;
 }) {
   const ocr = useServerFn(runEvidenceOcr);
+  const readingId = useId();
+  const manuallyEntered = useRef(false);
 
   const [evidence, setEvidence] = useState<EvidenceFile | null>(null);
   const [state, setState] = useState<
@@ -64,7 +66,7 @@ export function ReadingCapture({
       const conf = (result as { confidence: number | null }).confidence;
       setOcrValue(reading);
       setConfidence(conf);
-      if (reading !== null) setValue(String(reading));
+      if (reading !== null && !manuallyEntered.current) setValue(String(reading));
       setState(reading === null || conf === null || conf < 80 ? "needs_review" : "ocr_complete");
     } catch (error) {
       setState("needs_review");
@@ -114,6 +116,7 @@ export function ReadingCapture({
             setValue("");
             setOcrValue(null);
             setConfidence(null);
+            manuallyEntered.current = false;
           }}
         >
           Capture another
@@ -131,6 +134,26 @@ export function ReadingCapture({
         hint={hint}
         onUploaded={handleUploaded}
       />
+
+      <div className="rounded-xl border border-border bg-card p-4 space-y-2">
+        <Label htmlFor={readingId}>Physical meter reading (kWh)</Label>
+        <Input
+          id={readingId}
+          type="number"
+          min="0"
+          step="0.001"
+          inputMode="decimal"
+          value={value}
+          disabled={saving}
+          onChange={(event) => {
+            manuallyEntered.current = true;
+            setValue(event.target.value);
+          }}
+          placeholder="Enter the figures shown on the meter"
+        />
+        <p className="text-xs text-muted-foreground">Type the reading exactly as shown on the physical meter. Attach its photo and confirm to save both the image and the text reading.</p>
+        {extra ? <div className="mt-3">{extra(parsed)}</div> : null}
+      </div>
 
       {evidence ? (
         <div className="rounded-xl border border-border bg-card p-4">
@@ -154,19 +177,6 @@ export function ReadingCapture({
               <p className="mt-1 text-xs text-muted-foreground">
                 OCR is advisory. Check the photo and correct the value before confirming.
               </p>
-
-              <div className="mt-3 space-y-1.5">
-                <Label htmlFor="reading">Reading (kWh)</Label>
-                <Input
-                  id="reading"
-                  inputMode="decimal"
-                  value={value}
-                  onChange={(e) => setValue(e.target.value)}
-                  placeholder="e.g. 12345.678"
-                />
-              </div>
-
-              {extra ? <div className="mt-3">{extra(parsed)}</div> : null}
 
               <Button className="mt-4" disabled={saving} onClick={() => void confirm()}>
                 {saving ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : null}

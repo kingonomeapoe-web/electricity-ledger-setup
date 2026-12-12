@@ -17,7 +17,7 @@ export function UnitSummary({ limit, reading }: { limit: number; reading: Tenant
       {position && position.status !== "within_limit" ? (
         <p role="alert" className="flex items-start gap-2 rounded-lg border border-destructive/40 bg-destructive/10 p-3 text-sm text-destructive">
           <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" />
-          {position.status === "shortfall" ? `You are ${formatKwh(position.amount)} beyond your unit limit. Buy more units to cover this shortfall.` : `Low units: ${formatKwh(position.amount)} remaining. Please buy more units.`}
+          {position.status === "shortfall" ? `You owe ${formatKwh(position.amount)} in units. Your physical meter reading exceeds your present unit limit. Buy more units to cover this shortfall.` : `Low units: ${formatKwh(position.amount)} remaining. Please buy more units.`}
         </p>
       ) : null}
       {reading ? <div className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground"><span>Meter snapshot · {formatDateTime(reading.captured_at)}</span>{evidence ? <EvidenceViewer storagePath={evidence.storage_path} filename={evidence.original_filename} mimeType={evidence.mime_type} label="Latest meter photo" /> : <span>No photo attached.</span>}</div> : <p className="text-xs text-muted-foreground">An administrator needs to record a meter reading before remaining units can be calculated.</p>}

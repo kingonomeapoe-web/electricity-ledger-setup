@@ -14,3 +14,4 @@
 - Keep `UnitSummary` shared between tenant and resident views; meter capture remains in the existing SubmeterPanel and credits remain on the authoritative credit function.
 - Refresh tenant summary query keys after confirmed readings or payment review changes so displayed snapshots and allowances do not stay stale.
 - Keep admin load previews read-only against the complete tenant ledger; entered naira amounts never imply units, and previews cannot create credits.
+- Keep manual meter entry accessible before OCR finishes; OCR must not overwrite an administrator's typed reading, because confirmed human figures are authoritative.

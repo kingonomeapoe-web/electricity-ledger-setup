@@ -1,5 +1,8 @@
 # Simplification roadmap
 
+- [x] Expose manual physical meter figures alongside the photo capture and describe shortfalls as units owing.
+- [x] Verify manual meter entry and the units-owing calculation.
+
 - [x] Add an admin resident selector, naira/units entry, and automatic previous/present limit preview.
 - [x] Verify load-preview arithmetic and the signed-in administrator form.
 - [ ] Decide whether entered values should carry into receipt confirmation; waiting for the owner’s answer.

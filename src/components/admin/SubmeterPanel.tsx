@@ -106,7 +106,7 @@ export function SubmeterPanel({ propertyId, userId, initialSubmeterId = "" }: { 
             propertyId={propertyId}
             evidenceType="submeter_reading"
             label="Photograph the apartment submeter"
-            hint="Capture the submeter display for this apartment."
+            hint="Photograph this apartment’s meter, then enter the figures displayed below. The resident will see the confirmed reading and photo."
             confirmLabel="Confirm submeter reading"
             extra={(value) => (
               <div className="rounded-lg bg-muted/50 p-3 text-xs">

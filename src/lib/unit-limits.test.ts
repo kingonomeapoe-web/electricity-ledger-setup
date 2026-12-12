@@ -105,6 +105,20 @@ test("a meter reading beyond the limit displays the shortfall", () => {
   assert.deepEqual(unitPosition(867, 870), { status: "shortfall", amount: 3 });
 });
 
+test("a physical meter reading at the present limit is not a debt", () => {
+  assert.deepEqual(unitPosition(867, 867), { status: "low", amount: 0 });
+});
+
+test("physical meter usage does not decrease the cumulative present limit", () => {
+  const entries = [
+    { transaction_type: "opening_balance", units_kwh: 733.1 },
+    { transaction_type: "credit", units_kwh: 133.9 },
+    { transaction_type: "debit", units_kwh: -870 },
+  ];
+  assert.equal(cumulativeUnitLimit(entries), 867);
+  assert.deepEqual(unitPosition(cumulativeUnitLimit(entries), 870), { status: "shortfall", amount: 3 });
+});
+
 test("a new purchase covers an existing shortfall before showing remaining units", () => {
   const limit = cumulativeUnitLimit([
     { transaction_type: "opening_balance", units_kwh: 867 },
