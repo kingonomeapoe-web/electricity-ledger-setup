@@ -1,5 +1,9 @@
 # Simplification roadmap
 
+- [x] Verify electricity-branded phone opening artwork links, icon files, manifest, and the shared loading screen in the browser; physical-device startup appearance still requires reinstalling after publication.
+- [x] Verify Jennifer's existing password on the published site and preview; her own resident limit loads correctly.
+- [x] Reset only Jennifer’s password as approved, provide private temporary sign-in details, and verify her live sign-in and resident limit on both published and preview sites.
+
 - [x] Expose manual physical meter figures alongside the photo capture and describe shortfalls as units owing.
 - [x] Verify manual meter entry and the units-owing calculation.
 
