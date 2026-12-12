@@ -150,6 +150,11 @@ export function PaymentReviewPanel({
     await queryClient.invalidateQueries({ queryKey: ["review-payments"] });
     await queryClient.invalidateQueries({ queryKey: ["review-summary"] });
     await queryClient.invalidateQueries({ queryKey: ["review-audit"] });
+    await Promise.all([
+      queryClient.invalidateQueries({ queryKey: ["property-overview"] }),
+      queryClient.invalidateQueries({ queryKey: ["resident-ledger"] }),
+      queryClient.invalidateQueries({ queryKey: ["my-submissions"] }),
+    ]);
   }
 
   async function runOcr(submission: Submission) {

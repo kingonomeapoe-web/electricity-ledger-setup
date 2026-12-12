@@ -1,7 +1,8 @@
 # Simplification roadmap
 
-- [ ] Build a tenant master sheet for administrators with limits, latest readings, shortfalls, and meter-photo capture.
-- [ ] Simplify the resident dashboard to unit limit, reading, remaining/shortfall, warning, photo, and receipt submission.
-- [ ] Add and run focused tests for the user's unit-limit arithmetic and warning calculation.
-- [ ] Verify both workflows in the preview and check the latest build log.
-- [ ] Replace the default favicon with a clear electricity icon.
+- [x] Build a tenant master sheet with limits, confirmed readings, shortfalls, and existing meter-photo capture.
+- [x] Simplify the resident dashboard to unit limit, remaining/shortfall, warning, photo, and receipt submission.
+- [x] Run focused unit-limit arithmetic and warning tests.
+- [x] Verify the signed-in administrator's tenant sheet, meter capture entry point, receipt review link, favicon, and build diagnostics.
+- [x] Replace the default favicon with an electricity icon.
+- [ ] Verify the resident account view with a linked resident session; the available administrator session has no resident apartment.

@@ -8,3 +8,8 @@
 > Commits you push to the connected branch sync back to Lovable and show up in
 > the editor, so keep the branch in a working state.
 <!-- LOVABLE:END -->
+
+- Use `unit-limits.ts` for informational cumulative allowances and warning arithmetic; never derive allowances from a remaining ledger balance.
+- Use `tenant-electricity.ts` for complete paginated ledger reads and confirmed-only latest meter snapshots, so resident and admin summaries agree.
+- Keep `UnitSummary` shared between tenant and resident views; meter capture remains in the existing SubmeterPanel and credits remain on the authoritative credit function.
+- Refresh tenant summary query keys after confirmed readings or payment review changes so displayed snapshots and allowances do not stay stale.

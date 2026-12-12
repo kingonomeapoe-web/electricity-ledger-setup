@@ -3,6 +3,15 @@ import { Loader2, Zap, Home, Users, Gauge } from "lucide-react";
 
 import { supabase } from "@/integrations/supabase/client";
 import { formatKwh, formatDateTime } from "@/lib/audit";
+import { cumulativeUnitLimit } from "@/lib/unit-limits";
+import { tenantLedger, latestTenantReading } from "@/lib/tenant-electricity";
+import { UnitSummary } from "@/components/UnitSummary";
+import { SubmeterPanel } from "@/components/admin/SubmeterPanel";
+import { QueryError } from "@/components/admin/QueryError";
+import { useCurrentProfile } from "@/hooks/useAuth";
+import { Link } from "@tanstack/react-router";
+import { useState } from "react";
+import { Button } from "@/components/ui/button";
 
 type ApartmentRow = {
   id: string;
@@ -10,12 +19,15 @@ type ApartmentRow = {
   submeters: Array<{ id: string; identifier: string; active: boolean }>;
   resident_accounts: Array<{
     id: string;
+    resident_id: string;
     active: boolean;
     profiles: { full_name: string; email: string | null } | null;
   }>;
 };
 
 export function PropertyOverview({ propertyId }: { propertyId: string }) {
+  const { user } = useCurrentProfile();
+  const [captureId, setCaptureId] = useState<string | null>(null);
   const query = useQuery({
     queryKey: ["property-overview", propertyId],
     enabled: !!propertyId,
@@ -32,7 +44,7 @@ export function PropertyOverview({ propertyId }: { propertyId: string }) {
         supabase
           .from("apartments")
           .select(
-            "id, unit_name, submeters(id, identifier, active), resident_accounts(id, active, profiles!resident_accounts_resident_id_fkey(full_name, email))",
+            "id, unit_name, submeters(id, identifier, active), resident_accounts(id, resident_id, active, profiles!resident_accounts_resident_id_fkey(full_name, email))",
           )
           .eq("property_id", propertyId)
           .eq("active", true)
@@ -68,6 +80,7 @@ export function PropertyOverview({ propertyId }: { propertyId: string }) {
           resident_accounts: toArray<Record<string, unknown>>(raw["resident_accounts"]).map(
             (account) => ({
               id: account["id"] as string,
+              resident_id: account["resident_id"] as string,
               active: account["active"] as boolean,
               profiles:
                 toArray<ApartmentRow["resident_accounts"][number]["profiles"]>(
@@ -78,7 +91,15 @@ export function PropertyOverview({ propertyId }: { propertyId: string }) {
         };
       });
 
+      const ledger = await tenantLedger(propertyId);
+      const readings = await Promise.all(apartmentRows.map(async (apartment) => {
+        const submeter = apartment.submeters.find((item) => item.active);
+        return { apartmentId: apartment.id, reading: submeter ? await latestTenantReading(submeter.id) : null };
+      }));
+
       return {
+        ledger,
+        readings,
         property: property.data,
         meter: meter.data,
         balance,
@@ -97,9 +118,7 @@ export function PropertyOverview({ propertyId }: { propertyId: string }) {
 
   if (query.isError) {
     return (
-      <p className="rounded-xl border border-destructive/40 bg-destructive/5 p-4 text-sm text-destructive">
-        Unable to load property data.
-      </p>
+      <QueryError title="Unable to load tenant status." error={query.error} onRetry={() => void query.refetch()} />
     );
   }
 
@@ -170,7 +189,10 @@ export function PropertyOverview({ propertyId }: { propertyId: string }) {
       ) : null}
 
       <section className="rounded-xl border border-border bg-card p-5">
-        <h3 className="text-sm font-semibold">Apartments, submeters & residents</h3>
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <h3 className="text-sm font-semibold">Tenant master sheet</h3>
+          <Link to="/review" className="text-sm font-medium text-primary underline">Review submitted receipts</Link>
+        </div>
         {data.apartments.length === 0 ? (
           <p className="mt-2 text-sm text-muted-foreground">No apartment has been created yet.</p>
         ) : (
@@ -181,7 +203,7 @@ export function PropertyOverview({ propertyId }: { propertyId: string }) {
               return (
                 <li
                   key={apartment.id}
-                  className="flex flex-col gap-1 py-3 sm:flex-row sm:items-center sm:justify-between"
+                  className="space-y-4 py-5"
                 >
                   <div>
                     <p className="text-sm font-medium">{apartment.unit_name}</p>
@@ -197,6 +219,19 @@ export function PropertyOverview({ propertyId }: { propertyId: string }) {
                     <Gauge className="h-3.5 w-3.5" />
                     {submeter ? submeter.identifier : "No submeter has been assigned."}
                   </p>
+                  {residents.length > 0 ? residents.map((resident) => (
+                    <div key={resident.id} className="rounded-xl bg-muted/30 p-4">
+                      {residents.length > 1 ? <p className="mb-3 text-sm font-medium">{resident.profiles?.full_name ?? "Resident"}</p> : null}
+                      <UnitSummary
+                        limit={cumulativeUnitLimit(data.ledger.filter((entry) => entry.apartment_id === apartment.id && entry.resident_id === resident.resident_id))}
+                        reading={data.readings.find((item) => item.apartmentId === apartment.id)?.reading ?? null}
+                      />
+                    </div>
+                  )) : <p className="text-xs text-muted-foreground">Link a resident to see their unit limit.</p>}
+                  {submeter && user ? <>
+                    <Button variant="outline" size="sm" onClick={() => setCaptureId(captureId === submeter.id ? null : submeter.id)}>{captureId === submeter.id ? "Close meter capture" : "Record meter photo & reading"}</Button>
+                    {captureId === submeter.id ? <SubmeterPanel key={submeter.id} propertyId={propertyId} userId={user.id} initialSubmeterId={submeter.id} /> : null}
+                  </> : null}
                 </li>
               );
             })}

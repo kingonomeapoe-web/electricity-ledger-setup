@@ -85,3 +85,11 @@ test("more than 10 kWh remaining stays within the limit", () => {
 test("a meter reading beyond the limit displays the shortfall", () => {
   assert.deepEqual(unitPosition(867, 870), { status: "shortfall", amount: 3 });
 });
+
+test("a new purchase covers an existing shortfall before showing remaining units", () => {
+  const limit = cumulativeUnitLimit([
+    { transaction_type: "opening_balance", units_kwh: 867 },
+    { transaction_type: "credit", units_kwh: 14.8 },
+  ]);
+  assert.deepEqual(unitPosition(limit, 870), { status: "within_limit", amount: 11.8 });
+});

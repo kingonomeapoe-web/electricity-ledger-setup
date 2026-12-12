@@ -17,9 +17,9 @@ import {
 } from "@/components/ui/select";
 import { supabase } from "@/integrations/supabase/client";
 
-export function SubmeterPanel({ propertyId, userId }: { propertyId: string; userId: string }) {
+export function SubmeterPanel({ propertyId, userId, initialSubmeterId = "" }: { propertyId: string; userId: string; initialSubmeterId?: string }) {
   const queryClient = useQueryClient();
-  const [submeterId, setSubmeterId] = useState<string>("");
+  const [submeterId, setSubmeterId] = useState<string>(initialSubmeterId);
 
   const submetersQuery = useQuery({
     queryKey: ["submeters", propertyId],
@@ -141,6 +141,11 @@ export function SubmeterPanel({ propertyId, userId }: { propertyId: string; user
               if (error) throw new Error(error.message);
               toast.success("Submeter reading confirmed.");
               await queryClient.invalidateQueries({ queryKey: ["submeter-readings"] });
+              await Promise.all([
+                queryClient.invalidateQueries({ queryKey: ["property-overview"] }),
+                queryClient.invalidateQueries({ queryKey: ["tenant-reading"] }),
+                queryClient.invalidateQueries({ queryKey: ["resident-submeter"] }),
+              ]);
             }}
           />
 

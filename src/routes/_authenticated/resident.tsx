@@ -2,7 +2,7 @@ import { useState } from "react";
 import { createFileRoute } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
-import { Loader2, Zap, Receipt, ShieldCheck } from "lucide-react";
+import { Loader2, Zap, Receipt } from "lucide-react";
 import { toast } from "sonner";
 
 import { AppShell } from "@/components/AppShell";
@@ -16,7 +16,9 @@ import { supabase } from "@/integrations/supabase/client";
 import { useCurrentProfile } from "@/hooks/useAuth";
 import { submitPaymentReceipt } from "@/lib/payments.functions";
 import { runEvidenceOcr } from "@/lib/ocr.functions";
-import { maskedToken } from "@/lib/token";
+import { UnitSummary } from "@/components/UnitSummary";
+import { cumulativeUnitLimit } from "@/lib/unit-limits";
+import { tenantLedger, latestTenantReading, toArray } from "@/lib/tenant-electricity";
 import type { EvidenceFile } from "@/lib/evidence";
 
 export const Route = createFileRoute("/_authenticated/resident")({
@@ -26,13 +28,13 @@ export const Route = createFileRoute("/_authenticated/resident")({
       {
         name: "description",
         content:
-          "See your confirmed electricity balance, upload a prepaid payment receipt and follow it through review to credit.",
+          "See your cumulative unit limit, remaining units or shortfall, meter photo and receipt status.",
       },
       { property: "og:title", content: "My electricity — Electricity Ledger" },
       {
         property: "og:description",
         content:
-          "Confirmed kWh balance, receipt uploads and the live status of every payment you submitted.",
+          "Tenant unit limits, confirmed meter snapshots, low-unit alerts and receipt submissions.",
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
@@ -80,34 +82,9 @@ function ResidentPage() {
   const account = accountQuery.data;
 
   const ledgerQuery = useQuery({
-    queryKey: ["resident-ledger", user?.id],
-    enabled: !!user,
-    queryFn: async () => {
-      const { data, error } = await supabase
-        .from("ledger_transactions")
-        .select("id, transaction_type, units_kwh, balance_after_kwh, description, created_at")
-        .eq("resident_id", user!.id)
-        .order("created_at", { ascending: false })
-        .limit(25);
-      if (error) throw error;
-      return data;
-    },
-  });
-
-  const meterQuery = useQuery({
-    queryKey: ["resident-main-meter", account?.property_id],
-    enabled: !!account?.property_id,
-    queryFn: async () => {
-      const { data, error } = await supabase
-        .from("meters")
-        .select("identifier, meter_number, provider")
-        .eq("property_id", account!.property_id)
-        .eq("meter_type", "prepaid_main")
-        .eq("active", true)
-        .maybeSingle();
-      if (error) throw error;
-      return data;
-    },
+    queryKey: ["resident-ledger", user?.id, account?.property_id, account?.apartment_id],
+    enabled: !!user && !!account,
+    queryFn: () => tenantLedger(account!.property_id, user!.id, account!.apartment_id),
   });
 
   const submeterQuery = useQuery({
@@ -116,26 +93,19 @@ function ResidentPage() {
     queryFn: async () => {
       const { data, error } = await supabase
         .from("submeters")
-        .select(
-          "id, identifier, meter_number, submeter_readings(id, reading_kwh, units_consumed_kwh, reading_kind, captured_at)",
-        )
+        .select("id, identifier, meter_number")
         .eq("apartment_id", account!.apartment_id)
         .eq("active", true)
         .maybeSingle();
       if (error) throw error;
-      return data as unknown as {
-        id: string;
-        identifier: string;
-        meter_number: string | null;
-        submeter_readings: Array<{
-          id: string;
-          reading_kwh: number;
-          units_consumed_kwh: number | null;
-          reading_kind: string;
-          captured_at: string;
-        }>;
-      } | null;
+      return data;
     },
+  });
+
+  const readingQuery = useQuery({
+    queryKey: ["tenant-reading", submeterQuery.data?.id],
+    enabled: !!submeterQuery.data?.id,
+    queryFn: () => latestTenantReading(submeterQuery.data!.id),
   });
 
   const submissionsQuery = useQuery({
@@ -145,7 +115,7 @@ function ResidentPage() {
       const { data, error } = await supabase
         .from("payment_submissions")
         .select(
-          "id, status, submitted_at, rejection_reason, evidence_files(storage_path, original_filename, mime_type), ocr_extractions(id, status, amount, units_kwh, token_last4, confidence)",
+          "id, status, submitted_at, rejection_reason, evidence_files(storage_path, original_filename, mime_type), ocr_extractions(id, status, amount, units_kwh, confidence)",
         )
         .order("submitted_at", { ascending: false });
       if (error) throw error;
@@ -218,8 +188,8 @@ function ResidentPage() {
   const apartment = (account as unknown as { apartments: { unit_name: string } | null }).apartments;
   const property = (account as unknown as { properties: { name: string } | null }).properties;
   const ledger = ledgerQuery.data ?? [];
-  const balance = ledger[0]?.balance_after_kwh ?? 0;
-  const lastCredit = ledger.find((row) => row.transaction_type === "credit");
+  const limit = cumulativeUnitLimit(ledger);
+
 
   return (
     <AppShell
@@ -227,43 +197,12 @@ function ResidentPage() {
       subtitle={`${property?.name ?? "Property"} · ${apartment?.unit_name ?? "Apartment"}`}
     >
       <section className="rounded-2xl border border-border bg-card p-5">
-        <div className="flex items-start justify-between gap-4">
-          <div>
-            <p className="flex items-center gap-2 text-xs font-medium uppercase tracking-wide text-muted-foreground">
-              <Zap className="h-3.5 w-3.5 text-primary" /> Confirmed balance
-            </p>
-            <p className="mt-2 text-4xl font-semibold tabular-nums text-foreground">
-              {Number(balance).toFixed(3)}
-              <span className="ml-2 text-base font-normal text-muted-foreground">kWh</span>
-            </p>
-            <p className="mt-1 text-xs text-muted-foreground">
-              Every unit here comes from a confirmed token load on the building's prepaid meter.
-            </p>
-          </div>
-          <StatusBadge state="confirmed" />
-        </div>
-
-        {meterQuery.data ? (
-          <p className="mt-4 text-xs text-muted-foreground">
-            Building prepaid meter:{" "}
-            <span className="font-medium text-foreground">
-              {meterQuery.data.meter_number ?? meterQuery.data.identifier}
-            </span>
-            {meterQuery.data.provider ? ` · ${meterQuery.data.provider}` : ""}
-          </p>
-        ) : null}
-
-        {lastCredit ? (
-          <div className="mt-4 flex items-start gap-2 rounded-lg bg-muted/50 p-3 text-xs">
-            <ShieldCheck className="mt-0.5 h-4 w-4 text-chart-2" />
-            <span>
-              Last credit: {Number(lastCredit.units_kwh).toFixed(3)} kWh on{" "}
-              {new Date(lastCredit.created_at).toLocaleString()} — balance became{" "}
-              {Number(lastCredit.balance_after_kwh).toFixed(3)} kWh.
-            </span>
-          </div>
-        ) : null}
-
+        <h2 className="mb-4 flex items-center gap-2 text-sm font-semibold"><Zap className="h-4 w-4 text-primary" /> Your electricity</h2>
+        {ledgerQuery.isLoading || submeterQuery.isLoading || readingQuery.isLoading ? (
+          <p className="text-sm text-muted-foreground">Loading your unit limit and meter snapshot…</p>
+        ) : submeterQuery.isError || readingQuery.isError ? (
+          <p className="text-sm text-destructive">Unable to load the meter snapshot. Please refresh and try again.</p>
+        ) : <UnitSummary limit={limit} reading={readingQuery.data ?? null} />}
         <div className="mt-5">
           {uploadOpen ? (
             <div className="space-y-3">
@@ -286,7 +225,7 @@ function ResidentPage() {
             </div>
           ) : (
             <Button size="lg" className="w-full sm:w-auto" onClick={() => setUploadOpen(true)}>
-              <Receipt className="mr-2 h-4 w-4" /> Buy electricity / upload receipt
+              <Receipt className="mr-2 h-4 w-4" /> Submit payment receipt
             </Button>
           )}
         </div>
@@ -294,67 +233,31 @@ function ResidentPage() {
         <p className="mt-3 text-xs text-muted-foreground">
           You cannot enter units or tokens yourself. Your receipt is read automatically, then an
           administrator loads the token onto the building meter and confirms the reading before your
-          balance changes.
+          unit limit increases.
         </p>
       </section>
-
-      <section className="mt-5 rounded-2xl border border-border bg-card p-5">
-        <h2 className="text-sm font-semibold">My submeter</h2>
-        {submeterQuery.isLoading ? (
-          <Loader2 className="mt-2 h-4 w-4 animate-spin text-muted-foreground" />
-        ) : submeterQuery.isError ? (
-          <p className="mt-2 text-sm text-destructive">Unable to load electricity account.</p>
-        ) : !submeterQuery.data ? (
-          <p className="mt-2 text-sm text-muted-foreground">No submeter has been assigned.</p>
-        ) : (
-          <>
-            <p className="mt-1 text-sm text-muted-foreground">
-              {submeterQuery.data.identifier}
-              {submeterQuery.data.meter_number ? ` · ${submeterQuery.data.meter_number}` : ""}
-            </p>
-            {submeterQuery.data.submeter_readings.length === 0 ? (
-              <p className="mt-3 text-sm text-muted-foreground">No reading has been recorded yet.</p>
-            ) : (
-              <ul className="mt-3 divide-y divide-border text-sm">
-                {[...submeterQuery.data.submeter_readings]
-                  .sort((a, b) => b.captured_at.localeCompare(a.captured_at))
-                  .slice(0, 10)
-                  .map((reading) => (
-                    <li key={reading.id} className="flex items-center justify-between py-2">
-                      <span className="tabular-nums">{Number(reading.reading_kwh).toFixed(3)} kWh</span>
-                      <span className="text-xs text-muted-foreground">
-                        {reading.reading_kind} · {new Date(reading.captured_at).toLocaleString()}
-                      </span>
-                    </li>
-                  ))}
-              </ul>
-            )}
-          </>
-        )}
-      </section>
-
-
 
       <h2 className="mt-8 mb-3 text-sm font-semibold">My submissions</h2>
       {submissionsQuery.isLoading ? (
         <Loader2 className="h-4 w-4 animate-spin text-muted-foreground" />
+      ) : submissionsQuery.isError ? (
+        <p className="text-sm text-destructive">Unable to load receipts. Please refresh and try again.</p>
       ) : (submissionsQuery.data ?? []).length === 0 ? (
         <p className="text-sm text-muted-foreground">No receipts submitted yet.</p>
       ) : (
         <ul className="space-y-3">
           {(submissionsQuery.data ?? []).map((submission) => {
-            const evidence = submission.evidence_files as unknown as {
+            const evidence = toArray<{
               storage_path: string;
               original_filename: string | null;
               mime_type: string | null;
-            } | null;
-            const ocrRow = (submission.ocr_extractions as unknown as Array<{
+            }>(submission.evidence_files)[0];
+            const ocrRow = toArray<{
               status: string;
               amount: number | null;
               units_kwh: number | null;
-              token_last4: string | null;
               confidence: number | null;
-            }>)?.[0];
+            }>(submission.ocr_extractions)[0];
 
             return (
               <li key={submission.id} className="rounded-xl border border-border bg-card p-4">
@@ -374,7 +277,6 @@ function ResidentPage() {
                   <div className="mt-3 grid gap-1 rounded-lg bg-muted/50 p-3 text-xs">
                     <span>Amount read: {ocrRow.amount ?? "—"}</span>
                     <span>Units read: {ocrRow.units_kwh ?? "—"} kWh</span>
-                    <span>Token: {maskedToken(ocrRow.token_last4)}</span>
                     <span>
                       Reading confidence:{" "}
                       {ocrRow.confidence !== null ? `${ocrRow.confidence}%` : "—"} ·{" "}
@@ -405,12 +307,12 @@ function ResidentPage() {
         </ul>
       )}
 
-      <h2 className="mt-8 mb-3 text-sm font-semibold">Balance history</h2>
+      <h2 className="mt-8 mb-3 text-sm font-semibold">Recent account activity</h2>
       {ledger.length === 0 ? (
         <p className="text-sm text-muted-foreground">No ledger entries yet.</p>
       ) : (
         <ul className="space-y-2">
-          {ledger.map((row) => (
+          {ledger.slice(0, 25).map((row) => (
             <li
               key={row.id}
               className="flex items-center justify-between gap-3 rounded-lg border border-border bg-card px-4 py-3 text-sm"
