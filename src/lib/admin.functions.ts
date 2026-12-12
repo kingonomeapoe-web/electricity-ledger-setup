@@ -3,6 +3,63 @@ import { z } from "zod";
 
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 
+async function getAdminClient() {
+  const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+  return supabaseAdmin;
+}
+
+type AdminClient = Awaited<ReturnType<typeof getAdminClient>>;
+
+/**
+ * Attaches a profile to an apartment as a resident and makes sure it has a ledger
+ * account. Shared by the link and create flows so both leave the same records.
+ */
+async function attachResidentAccount(
+  admin: AdminClient,
+  propertyId: string,
+  apartmentId: string,
+  userId: string,
+) {
+  const { error: memberError } = await admin.from("property_members").upsert(
+    {
+      property_id: propertyId,
+      user_id: userId,
+      role: "resident",
+      apartment_id: apartmentId,
+      active: true,
+    },
+    { onConflict: "property_id,user_id" },
+  );
+  if (memberError) throw new Error(memberError.message);
+
+  const { data: account, error: accountError } = await admin
+    .from("resident_accounts")
+    .upsert(
+      {
+        resident_id: userId,
+        property_id: propertyId,
+        apartment_id: apartmentId,
+        active: true,
+      },
+      { onConflict: "resident_id" },
+    )
+    .select("id")
+    .single();
+  if (accountError) throw new Error(accountError.message);
+
+  const { data: ledger } = await admin
+    .from("ledger_accounts")
+    .select("id")
+    .eq("resident_account_id", account.id)
+    .maybeSingle();
+  if (!ledger) {
+    const { error: ledgerError } = await admin
+      .from("ledger_accounts")
+      .insert({ resident_account_id: account.id });
+    if (ledgerError) throw new Error(ledgerError.message);
+  }
+}
+
 /**
  * Bootstrap: the very first signed-in user of a fresh deployment can claim the
  * administrator role. Once any administrator exists this is a no-op.
@@ -81,8 +138,8 @@ export const linkResident = createServerFn({ method: "POST" })
     if (roleError) throw new Error(roleError.message);
     if (!isPropertyAdmin) throw new Error("You do not administer this property.");
 
-    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-    const { data: profile, error: profileError } = await supabaseAdmin
+    const admin = await getAdminClient();
+    const { data: profile, error: profileError } = await admin
       .from("profiles")
       .select("id")
       .eq("email", data.email.toLowerCase())
@@ -90,44 +147,46 @@ export const linkResident = createServerFn({ method: "POST" })
     if (profileError) throw new Error(profileError.message);
     if (!profile) throw new Error("No account found with that email. Ask them to sign up first.");
 
-    const { error: memberError } = await supabaseAdmin.from("property_members").upsert(
-      {
-        property_id: data.propertyId,
-        user_id: profile.id,
-        role: "resident",
-        apartment_id: data.apartmentId,
-        active: true,
-      },
-      { onConflict: "property_id,user_id" },
-    );
-    if (memberError) throw new Error(memberError.message);
-
-    const { data: account, error: accountError } = await supabaseAdmin
-      .from("resident_accounts")
-      .upsert(
-        {
-          resident_id: profile.id,
-          property_id: data.propertyId,
-          apartment_id: data.apartmentId,
-          active: true,
-        },
-        { onConflict: "resident_id" },
-      )
-      .select("id")
-      .single();
-    if (accountError) throw new Error(accountError.message);
-
-    const { data: ledger } = await supabaseAdmin
-      .from("ledger_accounts")
-      .select("id")
-      .eq("resident_account_id", account.id)
-      .maybeSingle();
-    if (!ledger) {
-      const { error: ledgerError } = await supabaseAdmin
-        .from("ledger_accounts")
-        .insert({ resident_account_id: account.id });
-      if (ledgerError) throw new Error(ledgerError.message);
-    }
-
+    await attachResidentAccount(admin, data.propertyId, data.apartmentId, profile.id);
     return { ok: true };
+  });
+
+const createTenantInput = z.object({
+  propertyId: z.string().uuid(),
+  apartmentId: z.string().uuid(),
+  fullName: z.string().min(2).max(120),
+  email: z.string().email(),
+  password: z.string().min(8).max(72),
+});
+
+/**
+ * Creates a resident sign-in and attaches them to an apartment in one step, so an
+ * administrator can onboard a tenant who has not registered yet. The account is
+ * created through the auth service so the tenant can sign in immediately.
+ */
+export const createTenantAccount = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((input: unknown) => createTenantInput.parse(input))
+  .handler(async ({ data, context }) => {
+    const { data: isPropertyAdmin, error: roleError } = await context.supabase.rpc(
+      "is_property_admin",
+      { p_property_id: data.propertyId },
+    );
+    if (roleError) throw new Error(roleError.message);
+    if (!isPropertyAdmin) throw new Error("You do not administer this property.");
+
+    const admin = await getAdminClient();
+    const { data: created, error: createError } = await admin.auth.admin.createUser({
+      email: data.email.toLowerCase(),
+      password: data.password,
+      email_confirm: true,
+      user_metadata: { full_name: data.fullName },
+    });
+    if (createError) throw new Error(createError.message);
+
+    const userId = created.user?.id;
+    if (!userId) throw new Error("The account could not be created.");
+
+    await attachResidentAccount(admin, data.propertyId, data.apartmentId, userId);
+    return { ok: true, userId };
   });

@@ -14,4 +14,5 @@
 - [x] Replace the default favicon with an electricity icon.
 - [ ] Verify the resident account view with a linked resident session; the available administrator session has no resident apartment.
 
-- [ ] Record the owner's notepad loads for Ngozi (Iyabeji), Mike, Damilola, Jennifer, Jimi and Kemi as opening balance plus credit. Blocked: tenants must sign up and be linked in Setup first; need their sign-in emails and Mr Mike's apartment.
+- [x] Create the six tenant accounts from the admin side (Ngozi/Iyabeji, Mike/caretaker, Damilola, Jennifer, Jimi, Kemi), link each to its apartment, then record the notepad limits. Samson's figures are blank, so he is unchanged.
+- [x] Record the owner's notepad loads for Ngozi (Iyabeji), Mike, Damilola, Jennifer, Jimi and Kemi as opening balance plus credit.

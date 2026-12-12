@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { createFileRoute } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
@@ -353,6 +353,16 @@ function ProfileCard({ propertyName, unitName }: { propertyName: string; unitNam
   const [fullName, setFullName] = useState(profile?.full_name ?? "");
   const [phone, setPhone] = useState(profile?.phone ?? "");
   const [saving, setSaving] = useState(false);
+  const seeded = useRef(false);
+
+  // The profile arrives after this card first renders; fill the fields once so a
+  // tenant who was just created from the admin side still sees their name.
+  useEffect(() => {
+    if (!profile || seeded.current) return;
+    seeded.current = true;
+    setFullName(profile.full_name ?? "");
+    setPhone(profile.phone ?? "");
+  }, [profile]);
 
   async function save() {
     if (!user) return;

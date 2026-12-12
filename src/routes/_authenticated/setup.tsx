@@ -18,7 +18,7 @@ import {
 } from "@/components/ui/select";
 import { supabase } from "@/integrations/supabase/client";
 import { useCurrentProfile } from "@/hooks/useAuth";
-import { createProperty, linkResident } from "@/lib/admin.functions";
+import { createProperty, createTenantAccount, linkResident } from "@/lib/admin.functions";
 import { formatKwh, formatDateTime } from "@/lib/audit";
 
 
@@ -57,6 +57,10 @@ function SetupPage() {
   const [meterNumber, setMeterNumber] = useState("");
   const [residentEmail, setResidentEmail] = useState("");
   const [apartmentId, setApartmentId] = useState("");
+  const [tenantName, setTenantName] = useState("");
+  const [tenantEmail, setTenantEmail] = useState("");
+  const [tenantPassword, setTenantPassword] = useState("");
+  const [tenantApartmentId, setTenantApartmentId] = useState("");
   const [openingBalance, setOpeningBalance] = useState("");
   const [submeterOpening, setSubmeterOpening] = useState<Record<string, string>>({});
   const [busyKey, setBusyKey] = useState<string | null>(null);
@@ -244,6 +248,27 @@ function SetupPage() {
     onSuccess: () => {
       toast.success("Resident linked.");
       setResidentEmail("");
+    },
+    onError: (error: Error) => toast.error(error.message),
+  });
+
+  const makeTenant = useServerFn(createTenantAccount);
+  const tenantMutation = useMutation({
+    mutationFn: () =>
+      makeTenant({
+        data: {
+          propertyId: active,
+          apartmentId: tenantApartmentId,
+          fullName: tenantName,
+          email: tenantEmail,
+          password: tenantPassword,
+        },
+      }),
+    onSuccess: () => {
+      toast.success("Tenant account created.");
+      setTenantName("");
+      setTenantEmail("");
+      setTenantPassword("");
     },
     onError: (error: Error) => toast.error(error.message),
   });
@@ -446,6 +471,68 @@ function SetupPage() {
               )}
             </section>
 
+
+            <section className="rounded-xl border border-border bg-card p-5">
+              <h2 className="text-sm font-semibold">Create a tenant account</h2>
+              <p className="mt-1 text-xs text-muted-foreground">
+                Sets up a sign-in for a tenant who has not registered, then attaches them to the
+                apartment. Hand them the email and temporary password; they can change the password
+                after signing in.
+              </p>
+              <div className="mt-3 grid gap-3 sm:grid-cols-2">
+                <div className="space-y-1.5">
+                  <Label htmlFor="tname">Full name</Label>
+                  <Input id="tname" value={tenantName} onChange={(e) => setTenantName(e.target.value)} />
+                </div>
+                <div className="space-y-1.5">
+                  <Label htmlFor="temail">Email</Label>
+                  <Input
+                    id="temail"
+                    type="email"
+                    value={tenantEmail}
+                    onChange={(e) => setTenantEmail(e.target.value)}
+                  />
+                </div>
+                <div className="space-y-1.5">
+                  <Label htmlFor="tpass">Temporary password</Label>
+                  <Input
+                    id="tpass"
+                    type="text"
+                    value={tenantPassword}
+                    onChange={(e) => setTenantPassword(e.target.value)}
+                  />
+                </div>
+                <div className="space-y-1.5">
+                  <Label>Apartment</Label>
+                  <Select value={tenantApartmentId} onValueChange={setTenantApartmentId}>
+                    <SelectTrigger>
+                      <SelectValue placeholder="Select apartment" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      {(apartmentsQuery.data ?? []).map((apartment) => (
+                        <SelectItem key={apartment.id} value={apartment.id}>
+                          {apartment.unit_name}
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                </div>
+              </div>
+              <Button
+                className="mt-4"
+                disabled={
+                  tenantName.length < 2 ||
+                  !tenantEmail ||
+                  tenantPassword.length < 8 ||
+                  !tenantApartmentId ||
+                  tenantMutation.isPending
+                }
+                onClick={() => tenantMutation.mutate()}
+              >
+                {tenantMutation.isPending ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : null}
+                Create tenant account
+              </Button>
+            </section>
 
             <section className="rounded-xl border border-border bg-card p-5">
               <h2 className="text-sm font-semibold">Link a resident</h2>
