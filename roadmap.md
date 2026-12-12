@@ -12,7 +12,8 @@
 - [x] Run focused unit-limit arithmetic and warning tests.
 - [x] Verify the signed-in administrator's tenant sheet, meter capture entry point, receipt review link, favicon, and build diagnostics.
 - [x] Replace the default favicon with an electricity icon.
-- [ ] Verify the resident account view with a linked resident session; the available administrator session has no resident apartment.
+- [x] Verify the resident account view with a linked resident session.
 
 - [x] Create the six tenant accounts from the admin side (Ngozi/Iyabeji, Mike/caretaker, Damilola, Jennifer, Jimi, Kemi), link each to its apartment, then record the notepad limits. Samson's figures are blank, so he is unchanged.
 - [x] Record the owner's notepad loads for Ngozi (Iyabeji), Mike, Damilola, Jennifer, Jimi and Kemi as opening balance plus credit.
+- [x] Remove the test account completely: sign-in, profile, building membership, apartment link, ledger entry, receipts, evidence records, audit events, and the four stored photos.
