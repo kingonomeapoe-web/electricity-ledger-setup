@@ -17,6 +17,7 @@ import { useCurrentProfile } from "@/hooks/useAuth";
 import { submitPaymentReceipt } from "@/lib/payments.functions";
 import { runEvidenceOcr } from "@/lib/ocr.functions";
 import { UnitSummary } from "@/components/UnitSummary";
+import { ResidentCentralMeter } from "@/components/ResidentCentralMeter";
 import { cumulativeUnitLimit } from "@/lib/unit-limits";
 import { tenantLedger, latestTenantReading, toArray } from "@/lib/tenant-electricity";
 import { recordUserAction } from "@/lib/activity";
@@ -245,6 +246,8 @@ function ResidentPage() {
           unit limit increases.
         </p>
       </section>
+
+      <ResidentCentralMeter propertyId={account.property_id} />
 
       <h2 className="mt-8 mb-3 text-sm font-semibold">My submissions</h2>
       {submissionsQuery.isLoading ? (

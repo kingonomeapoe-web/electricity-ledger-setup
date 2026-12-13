@@ -25,3 +25,4 @@
 - Appoint and revoke admins only through the superadmin-only property RPCs; keep membership client writes revoked and preserve existing owner/resident accounts.
 - Use `PropertyAdminPanel` in Setup for appointments, and derive navigation/property choices from active memberships (all active properties for superadmins), so property admins never query stale or unassigned selections.
 - Enforce property authority in credit and consumption functions and validate apartment/property ownership before privileged resident linking, so assigned admins cannot affect another property.
+- Keep `ResidentCentralMeter` read-only and scoped to the resident account's property; show the latest confirmed active main-meter snapshot and refresh its query after confirmation, because building readings must never change personal allowances.

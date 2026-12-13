@@ -93,6 +93,7 @@ export function CentralMeterPanel({ propertyId, userId }: { propertyId: string; 
           if (error) throw new Error(error.message);
           toast.success("Central meter reading confirmed.");
           await queryClient.invalidateQueries({ queryKey: ["central-readings"] });
+          await queryClient.invalidateQueries({ queryKey: ["resident-central-meter"] });
         }}
       />
 

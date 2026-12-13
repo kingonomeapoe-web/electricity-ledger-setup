@@ -1,5 +1,8 @@
 # Simplification roadmap
 
+- [x] Show residents their property’s latest confirmed central meter reading and photo, with read-only property-scoped access.
+- [x] Verify resident central meter display, photo loading, refresh and phone layout in Jennifer’s account; central photo, non-member privacy, and apartment evidence tests pass.
+
 - [x] Add superadmin-only property admin appointment and removal controls.
 - [x] Enforce property-exclusive permissions and verify appointment, revocation, activity privacy, and cross-property denial with isolated browser and live permission checks.
 

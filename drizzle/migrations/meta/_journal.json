@@ -64,6 +64,13 @@
       "when": 1797146131649,
       "tag": "0008_scope_credit_and_consumption_admin_checks",
       "breakpoints": true
+    },
+    {
+      "idx": 9,
+      "version": "7",
+      "when": 1797160917203,
+      "tag": "0009_share_confirmed_central_meter_photos",
+      "breakpoints": true
     }
   ]
 }

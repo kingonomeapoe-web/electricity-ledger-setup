@@ -113,6 +113,7 @@ export function CentralMeterReviewPanel({
       newData: { confirmed_at: new Date().toISOString(), reading_kwh: reading.reading_kwh },
     });
     await queryClient.invalidateQueries({ queryKey: ["review-central-readings"] });
+    await queryClient.invalidateQueries({ queryKey: ["resident-central-meter"] });
     await queryClient.invalidateQueries({ queryKey: ["review-summary"] });
     toast.success("Reading confirmed.");
   }
