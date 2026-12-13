@@ -14,6 +14,7 @@
 - Keep `UnitSummary` shared between tenant and resident views; meter capture remains in the existing SubmeterPanel and credits remain on the authoritative credit function.
 - Gate remaining units and shortfall in the shared summary with `currentMeterPosition`: require a confirmed photographed reading from the current Africa/Lagos calendar month, so historical snapshots cannot imply current balances.
 - Refresh tenant summary query keys after confirmed readings or payment review changes so displayed snapshots and allowances do not stay stale.
+- Evidence SELECT access must include confirmed submeter photos for the active resident of that apartment, not every property resident; otherwise the shared summary incorrectly treats current readings as historical.
 - Keep admin load previews read-only against the complete tenant ledger; entered naira amounts never imply units, and previews cannot create credits.
 - Keep manual meter entry accessible before OCR finishes; OCR must not overwrite an administrator's typed reading, because confirmed human figures are authoritative.
 - Create resident sign-ins through `createTenantAccount` in `admin.functions.ts`, which goes through the auth service; never insert into `auth.users` directly, because such rows cannot sign in.

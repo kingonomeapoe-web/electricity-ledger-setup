@@ -1,5 +1,7 @@
 # Simplification roadmap
 
+- [x] Verify residents can see their confirmed submeter photos and current remaining units or shortfalls, while other apartments' evidence stays hidden; all six resident views checked and Jennifer verified on the published site.
+
 - [x] Add an immutable admin activity history covering sign-ins, sign-outs, page visits, and completed resident/admin actions.
 - [x] Verify activity recording, property-scoped admin visibility, and the activity history view.
 

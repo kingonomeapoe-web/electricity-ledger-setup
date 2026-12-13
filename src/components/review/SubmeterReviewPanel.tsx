@@ -83,6 +83,12 @@ export function SubmeterReviewPanel({
     await queryClient.invalidateQueries({ queryKey: ["review-summary"] });
     await queryClient.invalidateQueries({ queryKey: ["review-ledger"] });
     await queryClient.invalidateQueries({ queryKey: ["review-audit"] });
+    await Promise.all([
+      queryClient.invalidateQueries({ queryKey: ["tenant-reading"] }),
+      queryClient.invalidateQueries({ queryKey: ["property-overview"] }),
+      queryClient.invalidateQueries({ queryKey: ["resident-ledger"] }),
+      queryClient.invalidateQueries({ queryKey: ["submeter-readings"] }),
+    ]);
   }
 
   async function confirmAndPost(reading: Reading) {

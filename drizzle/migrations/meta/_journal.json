@@ -36,6 +36,20 @@
       "when": 1797135648575,
       "tag": "0004_fix_access_event_deduplication",
       "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1797145670008,
+      "tag": "0005_allow_residents_confirmed_submeter_photos",
+      "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1797145680141,
+      "tag": "0006_consolidate_meter_photo_read_access",
+      "breakpoints": true
     }
   ]
 }
