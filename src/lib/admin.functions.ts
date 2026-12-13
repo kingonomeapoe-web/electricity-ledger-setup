@@ -20,6 +20,25 @@ async function attachResidentAccount(
   apartmentId: string,
   userId: string,
 ) {
+  const { data: apartment, error: apartmentError } = await admin.from("apartments")
+    .select("id").eq("id", apartmentId).eq("property_id", propertyId).eq("active", true).maybeSingle();
+  if (apartmentError) throw new Error(apartmentError.message);
+  if (!apartment) throw new Error("The apartment does not belong to this property.");
+  const { data: roles, error: rolesError } = await admin.from("user_roles")
+    .select("role").eq("user_id", userId).eq("role", "admin");
+  if (rolesError) throw new Error(rolesError.message);
+  const { data: membership, error: membershipError } = await admin.from("property_members")
+    .select("role").eq("property_id", propertyId).eq("user_id", userId).maybeSingle();
+  if (membershipError) throw new Error(membershipError.message);
+  if (roles?.length || (membership && membership.role !== "resident")) {
+    throw new Error("An administrator account cannot be reassigned as a resident.");
+  }
+  const { data: residence, error: residenceError } = await admin.from("resident_accounts")
+    .select("property_id, active").eq("resident_id", userId).maybeSingle();
+  if (residenceError) throw new Error(residenceError.message);
+  if (residence?.active && residence.property_id !== propertyId) {
+    throw new Error("This resident already belongs to another property. Their existing access cannot be moved here.");
+  }
   const { error: memberError } = await admin.from("property_members").upsert(
     {
       property_id: propertyId,
@@ -60,29 +79,6 @@ async function attachResidentAccount(
   }
 }
 
-/**
- * Bootstrap: the very first signed-in user of a fresh deployment can claim the
- * administrator role. Once any administrator exists this is a no-op.
- */
-export const claimFirstAdmin = createServerFn({ method: "POST" })
-  .middleware([requireSupabaseAuth])
-  .handler(async ({ context }) => {
-    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-    const { count, error } = await supabaseAdmin
-      .from("profiles")
-      .select("id", { count: "exact", head: true })
-      .eq("role", "admin");
-    if (error) throw new Error(error.message);
-    if ((count ?? 0) > 0) throw new Error("An administrator already exists for this system.");
-
-    const { error: updateError } = await supabaseAdmin
-      .from("profiles")
-      .update({ role: "admin" })
-      .eq("id", context.userId);
-    if (updateError) throw new Error(updateError.message);
-    return { ok: true };
-  });
-
 const createPropertyInput = z.object({
   name: z.string().min(2).max(120),
   address: z.string().max(300).optional().nullable(),
@@ -95,7 +91,7 @@ export const createProperty = createServerFn({ method: "POST" })
   .handler(async ({ data, context }) => {
     const { data: isAdmin, error: roleError } = await context.supabase.rpc("is_admin");
     if (roleError) throw new Error(roleError.message);
-    if (!isAdmin) throw new Error("Only an administrator can create a property.");
+    if (!isAdmin) throw new Error("Only the superadmin can create a property.");
 
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     const { data: property, error } = await supabaseAdmin
@@ -176,6 +172,10 @@ export const createTenantAccount = createServerFn({ method: "POST" })
     if (!isPropertyAdmin) throw new Error("You do not administer this property.");
 
     const admin = await getAdminClient();
+    const { data: apartment, error: apartmentError } = await context.supabase.from("apartments")
+      .select("id").eq("id", data.apartmentId).eq("property_id", data.propertyId).eq("active", true).maybeSingle();
+    if (apartmentError) throw new Error(apartmentError.message);
+    if (!apartment) throw new Error("The apartment does not belong to this property.");
     const { data: created, error: createError } = await admin.auth.admin.createUser({
       email: data.email.toLowerCase(),
       password: data.password,

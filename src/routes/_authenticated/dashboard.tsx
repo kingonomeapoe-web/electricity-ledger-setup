@@ -1,13 +1,8 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { Loader2, Building2, ClipboardList, Receipt, ShieldCheck } from "lucide-react";
-import { useMutation } from "@tanstack/react-query";
-import { useServerFn } from "@tanstack/react-start";
-import { toast } from "sonner";
 
 import { AppShell } from "@/components/AppShell";
-import { Button } from "@/components/ui/button";
 import { useCurrentProfile } from "@/hooks/useAuth";
-import { claimFirstAdmin } from "@/lib/admin.functions";
 
 export const Route = createFileRoute("/_authenticated/dashboard")({
   head: () => ({
@@ -24,19 +19,8 @@ export const Route = createFileRoute("/_authenticated/dashboard")({
 });
 
 function Dashboard() {
-  const { loading, profile, isAdmin, adminMemberships, residentMemberships, refetch } =
+  const { loading, profile, isAdmin, adminMemberships, residentMemberships } =
     useCurrentProfile();
-  const claim = useServerFn(claimFirstAdmin);
-
-  const claimMutation = useMutation({
-    mutationFn: () => claim({ data: undefined as never }),
-    onSuccess: async () => {
-      toast.success("You are now the system administrator.");
-      await refetch();
-    },
-    onError: (error: Error) => toast.error(error.message),
-  });
-
   if (loading) {
     return (
       <AppShell title="Dashboard">
@@ -48,7 +32,7 @@ function Dashboard() {
   return (
     <AppShell
       title={`Hello, ${profile?.full_name ?? "there"}`}
-      subtitle={isAdmin ? "Administrator" : "Resident"}
+      subtitle={isAdmin ? "Superadmin" : adminMemberships.length > 0 ? "Property administrator" : "Resident"}
     >
       <div className="grid gap-4 sm:grid-cols-2">
         {residentMemberships.length > 0 ? (
@@ -92,22 +76,13 @@ function Dashboard() {
         ) : null}
       </div>
 
-      {!isAdmin && residentMemberships.length === 0 ? (
+      {!isAdmin && adminMemberships.length === 0 && residentMemberships.length === 0 ? (
         <div className="mt-6 rounded-xl border border-border bg-card p-5">
           <p className="text-sm font-medium">You are not linked to an apartment yet</p>
           <p className="mt-1 text-sm text-muted-foreground">
             Ask your building administrator to link {profile?.email ?? "your email"} to your unit.
           </p>
-          <Button
-            variant="outline"
-            size="sm"
-            className="mt-4"
-            disabled={claimMutation.isPending}
-            onClick={() => claimMutation.mutate()}
-          >
-            {claimMutation.isPending ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : null}
-            I am setting this system up (claim admin)
-          </Button>
+
         </div>
       ) : null}
     </AppShell>

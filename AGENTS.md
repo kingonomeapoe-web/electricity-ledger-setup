@@ -20,3 +20,8 @@
 - Create resident sign-ins through `createTenantAccount` in `admin.functions.ts`, which goes through the auth service; never insert into `auth.users` directly, because such rows cannot sign in.
 - Use the existing electricity artwork for manifest icons, browser icon fallbacks, startup images, and the shared router pending screen; keep installability manifest-only to avoid stale app-shell caches.
 - Record sign-ins, page visits, and successful user actions through `activity.ts` into the immutable account activity store; keep `audit_logs` for authoritative business changes and scope activity reads to administered property memberships.
+
+- Treat `is_admin()` backed by protected `user_roles` as superadmin authority; never authorize from `profiles.role`, so property appointments cannot confer global rights.
+- Appoint and revoke admins only through the superadmin-only property RPCs; keep membership client writes revoked and preserve existing owner/resident accounts.
+- Use `PropertyAdminPanel` in Setup for appointments, and derive navigation/property choices from active memberships (all active properties for superadmins), so property admins never query stale or unassigned selections.
+- Enforce property authority in credit and consumption functions and validate apartment/property ownership before privileged resident linking, so assigned admins cannot affect another property.

@@ -6,6 +6,7 @@ import { Loader2 } from "lucide-react";
 import { toast } from "sonner";
 
 import { AppShell } from "@/components/AppShell";
+import { PropertyAdminPanel } from "@/components/admin/PropertyAdminPanel";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -29,7 +30,7 @@ export const Route = createFileRoute("/_authenticated/setup")({
       { title: "Property setup — Electricity Ledger" },
       {
         name: "description",
-        content: "Create properties, apartments, the main prepaid meter, submeters and resident access.",
+        content: "Manage property administrators, apartments, the main prepaid meter, submeters and resident access.",
       },
       { property: "og:title", content: "Property setup — Electricity Ledger" },
       {
@@ -66,7 +67,8 @@ function SetupPage() {
   const [submeterOpening, setSubmeterOpening] = useState<Record<string, string>>({});
   const [busyKey, setBusyKey] = useState<string | null>(null);
 
-  const active = propertyId || adminMemberships[0]?.property_id || "";
+  const active = adminMemberships.some((m) => m.property_id === propertyId)
+    ? propertyId : adminMemberships[0]?.property_id || "";
 
   const apartmentsQuery = useQuery({
     queryKey: ["apartments", active],
@@ -307,7 +309,7 @@ function SetupPage() {
     );
   }
 
-  if (!isAdmin) {
+  if (!isAdmin && adminMemberships.length === 0) {
     return (
       <AppShell title="Property setup">
         <p className="text-sm text-muted-foreground">Administrator access is required.</p>
@@ -318,7 +320,7 @@ function SetupPage() {
   return (
     <AppShell title="Property setup" subtitle="Buildings, meters, submeters and resident access">
       <div className="space-y-6">
-        <section className="rounded-xl border border-border bg-card p-5">
+        {isAdmin ? <section className="rounded-xl border border-border bg-card p-5">
           <h2 className="text-sm font-semibold">Create a property</h2>
           <div className="mt-3 grid gap-3 sm:grid-cols-2">
             <div className="space-y-1.5">
@@ -338,7 +340,7 @@ function SetupPage() {
             {createPropertyMutation.isPending ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : null}
             Create property
           </Button>
-        </section>
+        </section> : null}
 
         {adminMemberships.length > 0 ? (
           <>
@@ -357,6 +359,8 @@ function SetupPage() {
                 </SelectContent>
               </Select>
             </div>
+
+            {isAdmin ? <PropertyAdminPanel key={active} propertyId={active} /> : null}
 
             <section className="rounded-xl border border-border bg-card p-5">
               <h2 className="text-sm font-semibold">Main prepaid meter</h2>

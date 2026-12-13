@@ -65,7 +65,8 @@ function ReviewPage() {
     );
   }
 
-  const active = propertyId || adminMemberships[0]!.property_id;
+  const active = adminMemberships.some((m) => m.property_id === propertyId)
+    ? propertyId : adminMemberships[0]!.property_id;
 
   return (
     <AppShell

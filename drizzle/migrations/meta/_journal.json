@@ -50,6 +50,20 @@
       "when": 1797145680141,
       "tag": "0006_consolidate_meter_photo_read_access",
       "breakpoints": true
+    },
+    {
+      "idx": 7,
+      "version": "7",
+      "when": 1797146026160,
+      "tag": "0007_property_admin_appointments",
+      "breakpoints": true
+    },
+    {
+      "idx": 8,
+      "version": "7",
+      "when": 1797146131649,
+      "tag": "0008_scope_credit_and_consumption_admin_checks",
+      "breakpoints": true
     }
   ]
 }

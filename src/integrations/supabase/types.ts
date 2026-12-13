@@ -1351,13 +1351,40 @@ export type Database = {
           },
         ]
       }
+      user_roles: {
+        Row: {
+          id: string
+          role: Database["public"]["Enums"]["app_role"]
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          id?: string
+          role: Database["public"]["Enums"]["app_role"]
+          user_id: string
+        }
+        Update: {
+          id?: string
+          role?: Database["public"]["Enums"]["app_role"]
+          user_id?: string
+        }
+        Relationships: []
+      }
     }
     Views: {
       [_ in never]: never
     }
     Functions: {
+      appoint_property_admin: {
+        Args: { p_email: string; p_property_id: string }
+        Returns: string
+      }
       can_view_account_access: {
         Args: { p_target_user_id: string }
+        Returns: boolean
+      }
+      can_view_property_activity: {
+        Args: { p_metadata: Json; p_target_user_id: string }
         Returns: boolean
       }
       classify_reconciliation_variance: {
@@ -1449,6 +1476,10 @@ export type Database = {
           p_page_path?: string
           p_session_key: string
         }
+        Returns: string
+      }
+      remove_property_admin: {
+        Args: { p_property_id: string; p_user_id: string }
         Returns: string
       }
     }

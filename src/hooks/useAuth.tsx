@@ -50,20 +50,24 @@ export function useCurrentProfile() {
 
   const query = useQuery({
     queryKey: ["profile", user?.id],
+    staleTime: 0,
+    refetchInterval: 30_000,
     enabled: !!user,
     queryFn: async () => {
-      const [{ data: profile, error }, { data: members, error: memberError }] = await Promise.all([
+      const [{ data: profile, error }, { data: members, error: memberError }, { data: isSuperadmin, error: roleError }] = await Promise.all([
         supabase.from("profiles").select("*").eq("id", user!.id).maybeSingle(),
         supabase
           .from("property_members")
           .select("property_id, role, apartment_id, active, properties(name)")
           .eq("user_id", user!.id)
           .eq("active", true),
+        supabase.rpc("is_admin"),
       ]);
       if (error) throw error;
       if (memberError) throw memberError;
+      if (roleError) throw roleError;
 
-      const memberships: Membership[] = (members ?? []).map((m) => ({
+      let memberships: Membership[] = (members ?? []).map((m) => ({
         property_id: m.property_id,
         role: m.role,
         apartment_id: m.apartment_id,
@@ -71,7 +75,16 @@ export function useCurrentProfile() {
           (m as unknown as { properties: { name: string } | null }).properties?.name ?? "Property",
       }));
 
-      return { profile, memberships };
+      if (isSuperadmin) {
+        const { data: properties, error: propertyError } = await supabase
+          .from("properties").select("id, name").eq("active", true).order("created_at");
+        if (propertyError) throw propertyError;
+        const residents = memberships.filter((m) => m.role === "resident");
+        memberships = [...residents, ...(properties ?? []).map((property): Membership => ({
+          property_id: property.id, property_name: property.name, role: "owner_admin", apartment_id: null,
+        }))];
+      }
+      return { profile, memberships, isSuperadmin: !!isSuperadmin };
     },
   });
 
@@ -88,7 +101,8 @@ export function useCurrentProfile() {
     memberships,
     adminMemberships,
     residentMemberships: memberships.filter((m) => m.role === "resident"),
-    isAdmin: query.data?.profile?.role === "admin",
+    isAdmin: query.data?.isSuperadmin ?? false,
+    isSuperadmin: query.data?.isSuperadmin ?? false,
     refetch: query.refetch,
   };
 }

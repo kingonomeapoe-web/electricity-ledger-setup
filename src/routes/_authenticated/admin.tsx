@@ -89,7 +89,8 @@ function AdminPage() {
     );
   }
 
-  const active = propertyId || adminMemberships[0]?.property_id;
+  const active = adminMemberships.some((m) => m.property_id === propertyId)
+    ? propertyId : adminMemberships[0]?.property_id;
   if (!active || !user) {
     return (
       <AppShell title="Tenants & readings">

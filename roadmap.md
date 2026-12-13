@@ -1,5 +1,8 @@
 # Simplification roadmap
 
+- [x] Add superadmin-only property admin appointment and removal controls.
+- [x] Enforce property-exclusive permissions and verify appointment, revocation, activity privacy, and cross-property denial with isolated browser and live permission checks.
+
 - [x] Verify residents can see their confirmed submeter photos and current remaining units or shortfalls, while other apartments' evidence stays hidden; all six resident views checked and Jennifer verified on the published site.
 
 - [x] Add an immutable admin activity history covering sign-ins, sign-outs, page visits, and completed resident/admin actions.

@@ -42,7 +42,7 @@ export function AppShell({
     items.push({ to: "/review", label: "Review", icon: ClipboardList });
     items.push({ to: "/admin", label: "Tenants", icon: ShieldCheck });
   }
-  if (isAdmin) {
+  if (isAdmin || adminMemberships.length > 0) {
     items.push({ to: "/setup", label: "Setup", icon: Building2 });
   }
 
