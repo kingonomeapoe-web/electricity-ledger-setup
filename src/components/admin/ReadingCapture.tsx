@@ -9,6 +9,7 @@ import { Label } from "@/components/ui/label";
 import { EvidenceUploader } from "@/components/EvidenceUploader";
 import { StatusBadge } from "@/components/StatusBadge";
 import { runEvidenceOcr } from "@/lib/ocr.functions";
+import { recordUserAction } from "@/lib/activity";
 import type { EvidenceFile, EvidenceType } from "@/lib/evidence";
 
 export type ConfirmedReading = {
@@ -91,6 +92,12 @@ export function ReadingCapture({
         readingKwh: parsed,
         ocrValueKwh: ocrValue,
         ocrConfidence: confidence,
+        source: ocrValue !== null && ocrValue === parsed ? "ocr_confirmed" : "manual",
+      });
+      await recordUserAction("meter_reading_confirmed", {
+        propertyId,
+        evidenceType,
+        evidenceId: evidence.id,
         source: ocrValue !== null && ocrValue === parsed ? "ocr_confirmed" : "manual",
       });
       setState("confirmed");

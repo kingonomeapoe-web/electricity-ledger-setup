@@ -18,6 +18,7 @@ import { SubmeterReviewPanel } from "@/components/review/SubmeterReviewPanel";
 import { ReconciliationPanel } from "@/components/review/ReconciliationPanel";
 import { LedgerReviewPanel } from "@/components/review/LedgerReviewPanel";
 import { AuditLogPanel } from "@/components/review/AuditLogPanel";
+import { UserActivityPanel } from "@/components/review/UserActivityPanel";
 import { useCurrentProfile } from "@/hooks/useAuth";
 
 export const Route = createFileRoute("/_authenticated/review")({
@@ -27,13 +28,13 @@ export const Route = createFileRoute("/_authenticated/review")({
       {
         name: "description",
         content:
-          "Administrator centre for payment review, central meter loads, submeter confirmations, reconciliation variances, ledger adjustments and audit history.",
+          "Administrator centre for payment review, meter confirmations, reconciliation, user sign-ins, page visits, completed actions and audit history.",
       },
       { property: "og:title", content: "Review & reconciliation — Electricity Ledger" },
       {
         property: "og:description",
         content:
-          "Review receipts and OCR, confirm meter readings, classify variances and inspect the immutable audit trail.",
+          "Review receipts and meters, inspect user sign-ins, page visits, completed actions and the immutable audit trail.",
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
@@ -100,6 +101,7 @@ function ReviewPage() {
           <TabsTrigger value="submeters">Submeters</TabsTrigger>
           <TabsTrigger value="reconciliation">Reconciliation</TabsTrigger>
           <TabsTrigger value="ledger">Ledger</TabsTrigger>
+          <TabsTrigger value="activity">User activity</TabsTrigger>
           <TabsTrigger value="audit">Audit</TabsTrigger>
         </TabsList>
 
@@ -117,6 +119,9 @@ function ReviewPage() {
         </TabsContent>
         <TabsContent value="ledger" className="pt-5">
           <LedgerReviewPanel propertyId={active} />
+        </TabsContent>
+        <TabsContent value="activity" className="pt-5">
+          <UserActivityPanel propertyId={active} />
         </TabsContent>
         <TabsContent value="audit" className="pt-5">
           <AuditLogPanel propertyId={active} />

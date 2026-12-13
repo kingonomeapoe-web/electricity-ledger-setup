@@ -14,6 +14,57 @@ export type Database = {
   }
   public: {
     Tables: {
+      account_access_events: {
+        Row: {
+          action_name: string | null
+          email: string | null
+          event_type: string
+          full_name: string | null
+          id: string
+          metadata: NonNullable<Json>
+          occurred_at: string
+          page_path: string | null
+          session_key: string
+          user_agent: string | null
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          action_name?: string | null
+          email?: string | null
+          event_type: string
+          full_name?: string | null
+          id?: string
+          metadata?: NonNullable<Json>
+          occurred_at?: string
+          page_path?: string | null
+          session_key: string
+          user_agent?: string | null
+          user_id: string
+        }
+        Update: {
+          action_name?: string | null
+          email?: string | null
+          event_type?: string
+          full_name?: string | null
+          id?: string
+          metadata?: NonNullable<Json>
+          occurred_at?: string
+          page_path?: string | null
+          session_key?: string
+          user_agent?: string | null
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "account_access_events_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       apartments: {
         Row: {
           active: boolean
@@ -1305,6 +1356,10 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      can_view_account_access: {
+        Args: { p_target_user_id: string }
+        Returns: boolean
+      }
       classify_reconciliation_variance: {
         Args: {
           p_classification: Database["public"]["Enums"]["reconciliation_classification"]
@@ -1378,6 +1433,24 @@ export type Database = {
         Returns: string
       }
       process_receipt_ocr: { Args: { p_payload: Json }; Returns: string }
+      record_account_access_event: {
+        Args: {
+          p_event_type: string
+          p_session_key: string
+          p_user_agent?: string
+        }
+        Returns: string
+      }
+      record_user_activity_event: {
+        Args: {
+          p_action_name?: string
+          p_event_type: string
+          p_metadata?: Json
+          p_page_path?: string
+          p_session_key: string
+        }
+        Returns: string
+      }
     }
     Enums: {
       app_role: "admin" | "resident"

@@ -1,5 +1,6 @@
 import { supabase } from "@/integrations/supabase/client";
 import type { Json } from "@/integrations/supabase/types";
+import { recordUserAction } from "@/lib/activity";
 
 function asJson(value: unknown): Json | null {
   if (value === undefined || value === null) return null;
@@ -31,6 +32,11 @@ export async function logAudit(params: {
     p_metadata: (asJson(params.metadata) ?? {}) as Json,
   });
   if (error) throw new Error(error.message);
+  await recordUserAction(params.eventType, {
+    propertyId: params.propertyId,
+    entityType: params.entityType,
+    ...(params.entityId ? { entityId: params.entityId } : {}),
+  });
 }
 
 /** Tokens are never shown in full in list views. */

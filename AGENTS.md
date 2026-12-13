@@ -18,3 +18,4 @@
 - Keep manual meter entry accessible before OCR finishes; OCR must not overwrite an administrator's typed reading, because confirmed human figures are authoritative.
 - Create resident sign-ins through `createTenantAccount` in `admin.functions.ts`, which goes through the auth service; never insert into `auth.users` directly, because such rows cannot sign in.
 - Use the existing electricity artwork for manifest icons, browser icon fallbacks, startup images, and the shared router pending screen; keep installability manifest-only to avoid stale app-shell caches.
+- Record sign-ins, page visits, and successful user actions through `activity.ts` into the immutable account activity store; keep `audit_logs` for authoritative business changes and scope activity reads to administered property memberships.

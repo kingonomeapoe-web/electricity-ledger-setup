@@ -20,6 +20,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { useCurrentProfile } from "@/hooks/useAuth";
 import { createProperty, createTenantAccount, linkResident } from "@/lib/admin.functions";
 import { formatKwh, formatDateTime } from "@/lib/audit";
+import { recordUserAction } from "@/lib/activity";
 
 
 export const Route = createFileRoute("/_authenticated/setup")({
@@ -153,6 +154,10 @@ function SetupPage() {
       toast.error(error.message);
       return;
     }
+    await recordUserAction("central_opening_recorded", {
+      propertyId: active,
+      meterId: meter.id,
+    });
     setOpeningBalance("");
     toast.success("Opening central meter balance recorded.");
     await queryClient.invalidateQueries({ queryKey: ["central-opening"] });
@@ -182,6 +187,10 @@ function SetupPage() {
       toast.error(error.message);
       return;
     }
+    await recordUserAction("submeter_opening_recorded", {
+      propertyId: active,
+      submeterId,
+    });
     setSubmeterOpening((current) => ({ ...current, [submeterId]: "" }));
     toast.success("Initial submeter reading recorded.");
     await queryClient.invalidateQueries({ queryKey: ["apartments"] });
@@ -192,6 +201,7 @@ function SetupPage() {
   const createPropertyMutation = useMutation({
     mutationFn: () => create({ data: { name: propertyName, address: address || null } }),
     onSuccess: async () => {
+      await recordUserAction("property_created");
       toast.success("Property created.");
       setPropertyName("");
       setAddress("");
@@ -211,12 +221,19 @@ function SetupPage() {
       toast.error(error.message);
       return;
     }
+    let submeterAdded = false;
     if (submeterIdentifier) {
       const { error: submeterError } = await supabase
         .from("submeters")
         .insert({ apartment_id: data.id, identifier: submeterIdentifier });
       if (submeterError) toast.error(submeterError.message);
+      else submeterAdded = true;
     }
+    await recordUserAction("apartment_added", {
+      propertyId: active,
+      apartmentId: data.id,
+      submeterAdded,
+    });
     setUnitName("");
     setSubmeterIdentifier("");
     toast.success("Apartment added.");
@@ -236,6 +253,7 @@ function SetupPage() {
       toast.error(error.message);
       return;
     }
+    await recordUserAction("main_meter_added", { propertyId: active });
     setMeterIdentifier("");
     setMeterNumber("");
     toast.success("Main prepaid meter added.");
@@ -245,7 +263,11 @@ function SetupPage() {
   const linkMutation = useMutation({
     mutationFn: () =>
       link({ data: { propertyId: active, apartmentId, email: residentEmail } }),
-    onSuccess: () => {
+    onSuccess: async () => {
+      await recordUserAction("resident_linked", {
+        propertyId: active,
+        apartmentId,
+      });
       toast.success("Resident linked.");
       setResidentEmail("");
     },
@@ -264,7 +286,11 @@ function SetupPage() {
           password: tenantPassword,
         },
       }),
-    onSuccess: () => {
+    onSuccess: async () => {
+      await recordUserAction("tenant_account_created", {
+        propertyId: active,
+        apartmentId: tenantApartmentId,
+      });
       toast.success("Tenant account created.");
       setTenantName("");
       setTenantEmail("");

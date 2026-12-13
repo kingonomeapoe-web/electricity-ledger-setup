@@ -19,6 +19,7 @@ import { runEvidenceOcr } from "@/lib/ocr.functions";
 import { UnitSummary } from "@/components/UnitSummary";
 import { cumulativeUnitLimit } from "@/lib/unit-limits";
 import { tenantLedger, latestTenantReading, toArray } from "@/lib/tenant-electricity";
+import { recordUserAction } from "@/lib/activity";
 import type { EvidenceFile } from "@/lib/evidence";
 
 export const Route = createFileRoute("/_authenticated/resident")({
@@ -128,6 +129,10 @@ function ResidentPage() {
     setWorking("Recording your receipt…");
     try {
       const { submissionId } = await submit({ data: { evidenceId: evidence.id } });
+      await recordUserAction("payment_receipt_submitted", {
+        propertyId: account?.property_id,
+        submissionId,
+      });
       await queryClient.invalidateQueries({ queryKey: ["my-submissions"] });
       setWorking("Reading your receipt…");
       try {
@@ -137,6 +142,10 @@ function ResidentPage() {
             kind: "payment_receipt",
             paymentSubmissionId: submissionId,
           },
+        });
+        await recordUserAction("receipt_ocr_completed", {
+          propertyId: account?.property_id,
+          submissionId,
         });
         toast.success("Receipt received — an administrator will review and load your token.");
       } catch (error) {
@@ -376,6 +385,7 @@ function ProfileCard({ propertyName, unitName }: { propertyName: string; unitNam
       toast.error(error.message);
       return;
     }
+    await recordUserAction("profile_updated");
     toast.success("Profile updated.");
     await refetch();
   }

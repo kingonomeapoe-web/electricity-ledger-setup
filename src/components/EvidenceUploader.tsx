@@ -10,6 +10,7 @@ import {
   type EvidenceFile,
   type EvidenceType,
 } from "@/lib/evidence";
+import { recordUserAction } from "@/lib/activity";
 
 type Props = {
   propertyId: string;
@@ -44,6 +45,11 @@ export function EvidenceUploader({
     try {
       const evidence = await uploadEvidence({ file, propertyId, evidenceType });
       setState("uploaded");
+      await recordUserAction("evidence_uploaded", {
+        propertyId,
+        evidenceType,
+        evidenceId: evidence.id,
+      });
       await onUploaded(evidence, file);
     } catch (error) {
       setState("failed");

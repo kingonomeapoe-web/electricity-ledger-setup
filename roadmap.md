@@ -1,5 +1,8 @@
 # Simplification roadmap
 
+- [x] Add an immutable admin activity history covering sign-ins, sign-outs, page visits, and completed resident/admin actions.
+- [x] Verify activity recording, property-scoped admin visibility, and the activity history view.
+
 - [x] Verify electricity-branded phone opening artwork links, icon files, manifest, and the shared loading screen in the browser; physical-device startup appearance still requires reinstalling after publication.
 - [x] Verify Jennifer's existing password on the published site and preview; her own resident limit loads correctly.
 - [x] Reset only Jennifer’s password as approved, provide private temporary sign-in details, and verify her live sign-in and resident limit on both published and preview sites.

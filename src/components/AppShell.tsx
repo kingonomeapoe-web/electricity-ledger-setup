@@ -14,6 +14,7 @@ import {
 import { Button } from "@/components/ui/button";
 import { supabase } from "@/integrations/supabase/client";
 import { useCurrentProfile } from "@/hooks/useAuth";
+import { recordAccountAccess } from "@/lib/activity";
 
 type NavItem = { to: string; label: string; icon: typeof Home };
 
@@ -46,6 +47,7 @@ export function AppShell({
   }
 
   async function signOut() {
+    await recordAccountAccess("sign_out");
     await queryClient.cancelQueries();
     queryClient.clear();
     await supabase.auth.signOut();
